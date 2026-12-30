@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Post{% else %}Create Post{% endif %}{% endblock %}
+{% block main_modifier %}main-content--feed{% endblock %}
+
+{% block content %}
+  <a href="{% if is_edit %}{% url 'social:post_detail' post.pk %}{% else %}{% url 'social:home' %}{% endif %}" class="back-link">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    {% if is_edit %}Back to post{% else %}Back to feed{% endif %}
+  </a>
+
+  <div class="card card-padded">
+    <h1 class="page-title" style="margin-bottom: 4px;">
+      {% if is_edit %}Edit Post{% else %}Create a New Post{% endif %}
+    </h1>
+    <p class="page-subtitle" style="margin-bottom: 24px;">
+      {% if is_edit %}Update your caption or swap the attached image.{% else %}Share a caption, a photo, or both with your followers.{% endif %}
+    </p>
+
+    {% if form.non_field_errors %}
+      <div class="form-errors-box" role="alert">
+        {% for error in form.non_field_errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="id_caption" class="form-label">Caption</label>
+        <textarea
+          name="caption"
+          id="id_caption"
+          class="form-control"
+          rows="4"
+          maxlength="2200"
+          placeholder="What would you like to share today?"
+          data-char-counter="caption-counter"
+        >{{ form.caption.value|default:'' }}</textarea>
+        <div id="caption-counter" class="char-counter">0 / 2200</div>
+        {% if form.caption.errors %}
+          <div class="form-error">{{ form.caption.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">Photo (optional)</span>
+        <input
+          type="file"
+          name="image"
+          id="id_image"
+          class="file-input"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          data-preview-target="post-image-preview"
+        >
+        <label for="id_image" class="file-dropzone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <div class="file-dropzone-title">
+            {% if is_edit and post.image %}Click to replace photo{% else %}Click to upload a photo{% endif %}
+          </div>
+          <div class="file-dropzone-sub">JPG, PNG, WEBP, or GIF &middot; Maximum 5 MB</div>
+        </label>
+
+        <div id="post-image-preview" class="composer-preview {% if is_edit and post.image %}is-visible{% endif %}">
+          <img
+            src="{% if is_edit and post.image %}{{ post.image.url }}{% endif %}"
+            alt="Post image preview"
+            style="max-height: 360px;"
+          >
+          <button
+            type="button"
+            class="preview-clear-btn"
+            data-clear-input="id_image"
+            data-clear-preview="post-image-preview"
+            aria-label="Clear selected image"
+          >&times;</button>
+        </div>
+
+        {% if is_edit and post.image %}
+          <label class="checkbox-row">
+            {{ form.remove_image }}
+            <span>Remove existing image from this post</span>
+          </label>
+        {% endif %}
+
+        {% if form.image.errors %}
+          <div class="form-error">{{ form.image.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <a href="{% if is_edit %}{% url 'social:post_detail' post.pk %}{% else %}{% url 'social:home' %}{% endif %}" class="btn btn-secondary">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary">
+          {% if is_edit %}Save Changes{% else %}Publish Post{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

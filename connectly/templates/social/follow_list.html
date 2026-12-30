@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} of @{{ profile_user.username }}{% endblock %}
+{% block main_modifier %}main-content--feed{% endblock %}
+
+{% block content %}
+  <a href="{% url 'social:profile' profile_user.username %}" class="back-link">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    Back to @{{ profile_user.username }}
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ profile_user.profile.display_name }}</h1>
+      <p class="page-subtitle">@{{ profile_user.username }}</p>
+    </div>
+  </div>
+
+  <div class="feed-tabs">
+    <a href="{% url 'social:followers_list' profile_user.username %}" class="feed-tab {% if list_type == 'followers' %}is-active{% endif %}">
+      Followers ({{ followers_count }})
+    </a>
+    <a href="{% url 'social:following_list' profile_user.username %}" class="feed-tab {% if list_type == 'following' %}is-active{% endif %}">
+      Following ({{ following_count }})
+    </a>
+  </div>
+
+  {% if listed_users %}
+    <div class="card" style="padding: 8px 20px;">
+      {% for listed_user in listed_users %}
+        {% include "social/includes/user_card.html" with listed_user=listed_user following_ids=following_ids %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>
+        {% if list_type == 'followers' %}No followers yet{% else %}Not following anyone yet{% endif %}
+      </h3>
+      <p>
+        {% if list_type == 'followers' %}
+          When people follow @{{ profile_user.username }}, they will appear here.
+        {% else %}
+          When @{{ profile_user.username }} follows other users, they will appear here.
+        {% endif %}
+      </p>
+      <a href="{% url 'social:explore' %}" class="btn btn-primary btn-pill">Discover People</a>
+    </div>
+  {% endif %}
+{% endblock %}

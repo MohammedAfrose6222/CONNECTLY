@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ code|default:"403" }}{% endblock %}
+{% block main_modifier %}main-content--feed{% endblock %}
+
+{% block content %}
+  <div class="empty-state" style="margin-top: 40px;">
+    <div class="empty-state-icon" style="background: var(--danger-soft); color: var(--danger); font-weight: 800;">
+      {{ code|default:"!" }}
+    </div>
+    <h3>Access Denied</h3>
+    <p>{{ message|default:"You do not have permission to perform this action." }}</p>
+    <a href="{% url 'social:home' %}" class="btn btn-primary btn-pill">Return Home</a>
+  </div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Log In{% endblock %}
+
+{% block layout %}
+<div class="auth-page">
+  <section class="auth-brand-panel" aria-label="About Connectly">
+    <div class="brand" style="padding: 0;">
+      <img src="{% static 'images/logo.svg' %}" alt="Connectly logo" class="brand-logo" style="border: 1px solid rgba(255,255,255,0.2);">
+      <span class="brand-text" style="color: #ffffff;">Connectly</span>
+    </div>
+
+    <div class="auth-brand-content">
+      <h1 class="auth-brand-heading">Share moments.<br>Build real connections.</h1>
+      <p class="auth-brand-copy">
+        Connectly is a clean, modern social media platform where you can publish stories,
+        follow inspiring people, and spark meaningful conversations.
+      </p>
+
+      <div class="auth-features">
+        <div class="auth-feature">
+          <span class="auth-feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </span>
+          <span>Publish photo posts and updates in seconds</span>
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </span>
+          <span>Like posts and join lively comment threads</span>
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </span>
+          <span>Follow creators and grow your network</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-brand-footer">
+      &copy; 2026 Connectly &middot; Built with Django &amp; Vanilla JavaScript
+    </div>
+  </section>
+
+  <section class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-card-logo">
+        <img src="{% static 'images/logo.svg' %}" alt="Connectly logo" class="brand-logo">
+        <span class="brand-text">Connectly</span>
+      </div>
+
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-subtitle">Sign in to continue to your feed.</p>
+
+      {% if form.non_field_errors %}
+        <div class="form-errors-box" role="alert">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'social:login' %}" novalidate>
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <div class="form-group">
+          <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            <div class="form-error">{{ form.username.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+          {{ form.password }}
+          {% if form.password.errors %}
+            <div class="form-error">{{ form.password.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 8px;">
+          Log In
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        New to Connectly? <a href="{% url 'social:register' %}">Create an account</a>
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}

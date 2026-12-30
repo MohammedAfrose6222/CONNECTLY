@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Search{% if query %}: {{ query }}{% endif %}{% endblock %}
+{% block main_modifier %}main-content--feed{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Search Connectly</h1>
+      <p class="page-subtitle">Find people by name, username, bio, location, or search post captions.</p>
+    </div>
+  </div>
+
+  <div class="card" style="padding: 18px; margin-bottom: 22px;">
+    <form method="get" action="{% url 'social:search' %}" class="search-form" role="search" style="gap: 10px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="search"
+        name="q"
+        class="search-input"
+        placeholder="Search users or posts..."
+        value="{{ query }}"
+        autofocus
+        aria-label="Search Connectly"
+      >
+      <button type="submit" class="btn btn-primary btn-pill">Search</button>
+    </form>
+  </div>
+
+  {% if query %}
+    <div class="section-header" style="margin-top: 4px;">
+      <h2 class="section-title">People matching "{{ query }}"</h2>
+    </div>
+
+    {% if users %}
+      <div class="card" style="padding: 8px 20px; margin-bottom: 24px;">
+        {% for listed_user in users %}
+          {% include "social/includes/user_card.html" with listed_user=listed_user following_ids=following_ids %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card card-padded" style="margin-bottom: 24px; color: var(--text-muted); font-size: 0.92rem;">
+        No users found matching "{{ query }}".
+      </div>
+    {% endif %}
+
+    <div class="section-header">
+      <h2 class="section-title">Posts matching "{{ query }}"</h2>
+    </div>
+
+    {% if posts %}
+      <div class="feed-list">
+        {% for post in posts %}
+          {% include "social/includes/post_card.html" with post=post %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card card-padded" style="color: var(--text-muted); font-size: 0.92rem;">
+        No posts found matching "{{ query }}".
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <h3>Search the community</h3>
+      <p>Type a name, @username, city, or keyword to discover people and conversations.</p>
+    </div>
+  {% endif %}
+{% endblock %}
