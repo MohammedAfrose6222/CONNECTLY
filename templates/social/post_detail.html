@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Post by @{{ post.author.username }}{% endblock %}
+{% block main_modifier %}main-content--feed{% endblock %}
+
+{% block content %}
+  <a href="{% url 'social:home' %}" class="back-link">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    Back to feed
+  </a>
+
+  {% include "social/includes/post_card.html" with post=post is_detail=True %}
+{% endblock %}

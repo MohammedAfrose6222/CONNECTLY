@@ -1,0 +1,151 @@
+<article class="post-card" data-post-id="{{ post.pk }}">
+  <!-- Post Header -->
+  <div class="post-header">
+    <div class="post-author">
+      <a href="{% url 'social:profile' post.author.username %}">
+        <img src="{{ post.author.profile.avatar_url }}" alt="{{ post.author.profile.display_name }}" class="avatar avatar-md">
+      </a>
+      <div class="post-author-info">
+        <a href="{% url 'social:profile' post.author.username %}" class="post-author-name">
+          {{ post.author.profile.display_name }}
+        </a>
+        <div class="post-meta">
+          <span>@{{ post.author.username }}</span>
+          <span>&middot;</span>
+          <a href="{% url 'social:post_detail' post.pk %}" title="{{ post.created_at|date:'M d, Y H:i' }}">
+            {{ post.created_at|timesince }} ago
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="dropdown">
+      <button type="button" class="dropdown-trigger" aria-label="Post options">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="2"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+          <circle cx="12" cy="19" r="2"></circle>
+        </svg>
+      </button>
+      <div class="dropdown-menu">
+        <a href="{% url 'social:post_detail' post.pk %}" class="dropdown-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          View post
+        </a>
+        {% if post.author == user %}
+          <a href="{% url 'social:edit_post' post.pk %}" class="dropdown-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            Edit post
+          </a>
+          <form
+            method="post"
+            action="{% url 'social:delete_post' post.pk %}"
+            data-confirm-title="Delete post?"
+            data-confirm="This will permanently delete your post and all its comments."
+          >
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item dropdown-item--danger">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+              </svg>
+              Delete post
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Caption -->
+  {% if post.caption %}
+    <div class="post-caption">{{ post.caption }}</div>
+  {% endif %}
+
+  <!-- Post Image -->
+  {% if post.image %}
+    <a href="{% url 'social:post_detail' post.pk %}" class="post-media {% if is_detail %}post-media--detail{% endif %}" style="display: block;">
+      <img src="{{ post.image.url }}" alt="Post by @{{ post.author.username }}" loading="lazy">
+    </a>
+  {% endif %}
+
+  <!-- Action Buttons -->
+  <div class="post-actions">
+    <div class="post-actions-left">
+      <form method="post" action="{% url 'social:toggle_like' post.pk %}" class="js-like-form">
+        {% csrf_token %}
+        <button
+          type="submit"
+          class="action-btn action-btn--like {% if post.is_liked %}is-liked{% endif %}"
+          aria-pressed="{% if post.is_liked %}true{% else %}false{% endif %}"
+          aria-label="Like post"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="js-like-count">{{ post.total_likes }}</span>
+        </button>
+      </form>
+
+      <a href="{% url 'social:post_detail' post.pk %}#comments" class="action-btn" aria-label="View comments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="js-comment-count">{{ post.total_comments }}</span>
+      </a>
+    </div>
+
+    <div class="post-stats">
+      <span class="js-stat-likes">{{ post.total_likes }} {{ post.total_likes|pluralize:"like,likes" }}</span>
+      &middot;
+      <span class="js-stat-comments">{{ post.total_comments }} {{ post.total_comments|pluralize:"comment,comments" }}</span>
+    </div>
+  </div>
+
+  <!-- Comments Section -->
+  <div class="post-comments" id="{% if is_detail %}comments{% endif %}">
+    <div class="comments-list js-comments-list">
+      {% if is_detail %}
+        {% for comment in post.all_comments %}
+          {% include "social/includes/comment_item.html" with comment=comment %}
+        {% empty %}
+          <p class="js-no-comments" style="font-size: 0.85rem; color: var(--text-muted); padding: 4px 0;">
+            No comments yet. Start the conversation!
+          </p>
+        {% endfor %}
+      {% else %}
+        {% if post.all_comments|length > 2 %}
+          <a href="{% url 'social:post_detail' post.pk %}#comments" class="view-all-comments">
+            View all {{ post.total_comments }} comments
+          </a>
+        {% endif %}
+        {% for comment in post.all_comments|slice:"-2:" %}
+          {% include "social/includes/comment_item.html" with comment=comment %}
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <form method="post" action="{% url 'social:add_comment' post.pk %}" class="comment-form js-comment-form">
+      {% csrf_token %}
+      <img src="{{ user.profile.avatar_url }}" alt="{{ user.profile.display_name }}" class="avatar avatar-xs">
+      <input
+        type="text"
+        name="content"
+        class="comment-input"
+        placeholder="Write a comment..."
+        maxlength="600"
+        autocomplete="off"
+        required
+      >
+      <button type="submit" class="btn btn-primary btn-sm btn-pill">Post</button>
+    </form>
+  </div>
+</article>
