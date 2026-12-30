@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+{% block main_modifier %}main-content--feed{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Home Feed</h1>
+      <p class="page-subtitle">Stay updated with your friends and community.</p>
+    </div>
+  </div>
+
+  <!-- Quick Post Composer -->
+  <div class="card composer-card">
+    <form method="post" action="{% url 'social:create_post' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="composer-row">
+        <a href="{% url 'social:profile' user.username %}">
+          <img src="{{ user.profile.avatar_url }}" alt="{{ user.profile.display_name }}" class="avatar avatar-md">
+        </a>
+        <div class="composer-body">
+          <textarea
+            name="caption"
+            class="composer-textarea"
+            placeholder="What's on your mind, {{ user.profile.display_name }}?"
+            maxlength="2200"
+            aria-label="Write a new post"
+          ></textarea>
+
+          <div id="quick-preview" class="composer-preview">
+            <img src="" alt="Selected post image preview">
+            <button type="button" class="preview-clear-btn" data-clear-input="quick-image-input" data-clear-preview="quick-preview" aria-label="Remove image">&times;</button>
+          </div>
+
+          <div class="composer-actions">
+            <div>
+              <input
+                type="file"
+                name="image"
+                id="quick-image-input"
+                class="file-input"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                data-preview-target="quick-preview"
+              >
+              <label for="quick-image-input" class="composer-upload-btn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                Add Photo
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm btn-pill">Publish Post</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Feed Filter Tabs -->
+  <div class="feed-tabs" role="tablist" aria-label="Feed filter">
+    <a href="{% url 'social:home' %}?tab=all" class="feed-tab {% if tab == 'all' %}is-active{% endif %}" role="tab" aria-selected="{% if tab == 'all' %}true{% else %}false{% endif %}">
+      All Posts
+    </a>
+    <a href="{% url 'social:home' %}?tab=following" class="feed-tab {% if tab == 'following' %}is-active{% endif %}" role="tab" aria-selected="{% if tab == 'following' %}true{% else %}false{% endif %}">
+      Following ({{ following_count }})
+    </a>
+  </div>
+
+  <!-- Feed List -->
+  {% if posts %}
+    <div class="feed-list">
+      {% for post in posts %}
+        {% include "social/includes/post_card.html" with post=post %}
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Feed pagination">
+        {% if page_obj.has_previous %}
+          <a href="?tab={{ tab }}&page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">Previous</a>
+        {% endif %}
+        <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?tab={{ tab }}&page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      {% if tab == 'following' %}
+        <h3>Your Following feed is quiet</h3>
+        <p>Follow creators in Explore to see their latest posts right here.</p>
+        <a href="{% url 'social:explore' %}" class="btn btn-primary btn-pill">Explore Creators</a>
+      {% else %}
+        <h3>No posts yet</h3>
+        <p>Be the first to share a photo or thought with the Connectly community!</p>
+        <a href="{% url 'social:create_post' %}" class="btn btn-primary btn-pill">Create First Post</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

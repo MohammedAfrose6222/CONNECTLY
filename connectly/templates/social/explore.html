@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Explore{% endblock %}
+{% block shell_modifier %}app-shell--wide{% endblock %}
+{% block right_rail %}{% endblock %}
+
+{% block content %}
+  <div class="page-header" style="flex-wrap: wrap;">
+    <div>
+      <h1 class="page-title">Explore Connectly</h1>
+      <p class="page-subtitle">Discover trending posts and connect with people around the network.</p>
+    </div>
+    <form method="get" action="{% url 'social:search' %}" class="search-form" style="max-width: 300px;" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="search" name="q" class="search-input" placeholder="Search users or captions..." aria-label="Search">
+    </form>
+  </div>
+
+  <!-- Creators to Follow -->
+  {% if creators %}
+    <div class="section-header" style="margin-top: 8px;">
+      <h2 class="section-title">Featured Creators</h2>
+    </div>
+    <div class="user-grid">
+      {% for creator in creators %}
+        <div class="creator-card">
+          <a href="{% url 'social:profile' creator.username %}">
+            <img src="{{ creator.profile.avatar_url }}" alt="{{ creator.profile.display_name }}" class="avatar avatar-lg">
+          </a>
+          <div>
+            <a href="{% url 'social:profile' creator.username %}" class="creator-card-name">
+              {{ creator.profile.display_name }}
+            </a>
+            <div class="creator-card-handle">@{{ creator.username }}</div>
+          </div>
+          <p class="creator-card-bio">
+            {{ creator.profile.bio|default:"Connectly community member sharing ideas and moments." }}
+          </p>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">
+            <strong data-followers-for="{{ creator.username }}">{{ creator.num_followers }}</strong> follower{{ creator.num_followers|pluralize }}
+            &middot; {{ creator.num_posts }} post{{ creator.num_posts|pluralize }}
+          </div>
+          <form method="post" action="{% url 'social:toggle_follow' creator.username %}" class="js-follow-form" data-username="{{ creator.username }}" style="width: 100%; margin-top: auto;">
+            {% csrf_token %}
+            <button
+              type="submit"
+              class="btn btn-follow btn-sm btn-pill btn-block {% if creator.pk in following_ids %}is-following{% endif %}"
+            >
+              {% if creator.pk in following_ids %}Following{% else %}Follow{% endif %}
+            </button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Trending Posts Grid -->
+  <div class="section-header">
+    <h2 class="section-title">Popular Posts</h2>
+  </div>
+
+  {% if posts %}
+    <div class="explore-grid">
+      {% for post in posts %}
+        <a href="{% url 'social:post_detail' post.pk %}" class="explore-tile">
+          <div class="explore-tile-media">
+            {% if post.image %}
+              <img src="{{ post.image.url }}" alt="Post by @{{ post.author.username }}" loading="lazy">
+            {% else %}
+              <div class="explore-tile-text-cover">
+                <p>{{ post.caption|truncatechars:140 }}</p>
+              </div>
+            {% endif %}
+          </div>
+          <div class="explore-tile-body">
+            <div class="explore-tile-author">
+              <img src="{{ post.author.profile.avatar_url }}" alt="" class="avatar avatar-xs">
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">@{{ post.author.username }}</span>
+            </div>
+            <div class="explore-tile-stats">
+              <span title="Likes">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                {{ post.total_likes }}
+              </span>
+              <span title="Comments">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                {{ post.total_comments }}
+              </span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Explore pagination">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">Previous</a>
+        {% endif %}
+        <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <h3>Nothing to explore yet</h3>
+      <p>Share the first post on Connectly to kickstart the community feed.</p>
+      <a href="{% url 'social:create_post' %}" class="btn btn-primary btn-pill">Create Post</a>
+    </div>
+  {% endif %}
+{% endblock %}

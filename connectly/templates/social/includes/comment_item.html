@@ -1,0 +1,28 @@
+<div class="comment-item" data-comment-id="{{ comment.pk }}">
+  <a href="{% url 'social:profile' comment.author.username %}">
+    <img src="{{ comment.author.profile.avatar_url }}" alt="{{ comment.author.profile.display_name }}" class="avatar avatar-xs">
+  </a>
+  <div class="comment-bubble">
+    <div class="comment-header">
+      <div>
+        <a href="{% url 'social:profile' comment.author.username %}" class="comment-author">
+          {{ comment.author.profile.display_name }}
+        </a>
+        <span class="comment-time">&middot; {{ comment.created_at|timesince }} ago</span>
+      </div>
+      {% if comment.author == request.user %}
+        <form
+          method="post"
+          action="{% url 'social:delete_comment' comment.pk %}"
+          class="js-delete-comment-form"
+          data-confirm-title="Delete comment?"
+          data-confirm="This comment will be permanently removed."
+        >
+          {% csrf_token %}
+          <button type="submit" class="comment-delete-btn" aria-label="Delete comment">Delete</button>
+        </form>
+      {% endif %}
+    </div>
+    <p class="comment-text">{{ comment.content }}</p>
+  </div>
+</div>

@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Connectly{% endblock %} — Social Media Platform</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <!-- Toast Messages -->
+  {% if messages %}
+    <div id="messages-stack" class="messages-stack" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="toast toast--{{ message.tags|default:'info' }}">
+          <span>{{ message }}</span>
+          <button type="button" class="toast-close" aria-label="Dismiss message">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block layout %}
+    <!-- Mobile Top Header -->
+    {% include "social/includes/mobile_header.html" %}
+
+    <div class="app-shell {% block shell_modifier %}{% endblock %}">
+      <!-- Desktop Left Sidebar -->
+      {% include "social/includes/sidebar.html" %}
+
+      <!-- Main Page Content -->
+      <main class="main-content {% block main_modifier %}{% endblock %}">
+        {% block content %}{% endblock %}
+      </main>
+
+      <!-- Desktop Right Rail -->
+      {% block right_rail %}
+        <aside class="right-rail" aria-label="Discovery sidebar">
+          <div class="rail-card">
+            <form method="get" action="{% url 'social:search' %}" class="search-form" role="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                name="q"
+                class="search-input"
+                placeholder="Search users or posts..."
+                value="{{ request.GET.q|default:'' }}"
+                aria-label="Search Connectly"
+              >
+            </form>
+          </div>
+
+          <div class="rail-card">
+            <div class="rail-title">
+              <span>Who to follow</span>
+              <a href="{% url 'social:explore' %}" class="rail-link">See all</a>
+            </div>
+            {% if suggested_users %}
+              <div class="user-list">
+                {% for suggested in suggested_users %}
+                  <div class="user-row">
+                    <div class="user-row-main">
+                      <a href="{% url 'social:profile' suggested.username %}">
+                        <img src="{{ suggested.profile.avatar_url }}" alt="{{ suggested.profile.display_name }}" class="avatar avatar-sm">
+                      </a>
+                      <div class="user-row-info">
+                        <a href="{% url 'social:profile' suggested.username %}" class="user-row-name">
+                          {{ suggested.profile.display_name }}
+                        </a>
+                        <div class="user-row-sub">@{{ suggested.username }}</div>
+                      </div>
+                    </div>
+                    <form method="post" action="{% url 'social:toggle_follow' suggested.username %}" class="js-follow-form" data-username="{{ suggested.username }}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-follow btn-sm btn-pill" aria-pressed="false">Follow</button>
+                    </form>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">You're connected with everyone on Connectly!</p>
+            {% endif %}
+          </div>
+
+          <footer class="rail-footer">
+            <strong>Connectly</strong> &middot; CodeAlpha Full Stack Internship Project<br>
+            Built with Python, Django, SQLite, HTML5, CSS3 &amp; Vanilla JS.
+          </footer>
+        </aside>
+      {% endblock %}
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    {% include "social/includes/mobile_nav.html" %}
+  {% endblock %}
+
+  <!-- Reusable Delete Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-dialog">
+      <h2 id="confirm-modal-title" class="modal-title">Confirm action</h2>
+      <p id="confirm-modal-body" class="modal-body">Are you sure you want to continue?</p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-modal-cancel" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="button" id="confirm-modal-submit" class="btn btn-danger btn-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

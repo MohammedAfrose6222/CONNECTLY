@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Account{% endblock %}
+
+{% block layout %}
+<div class="auth-page">
+  <section class="auth-brand-panel" aria-label="Join Connectly">
+    <div class="brand" style="padding: 0;">
+      <img src="{% static 'images/logo.svg' %}" alt="Connectly logo" class="brand-logo" style="border: 1px solid rgba(255,255,255,0.2);">
+      <span class="brand-text" style="color: #ffffff;">Connectly</span>
+    </div>
+
+    <div class="auth-brand-content">
+      <h1 class="auth-brand-heading">Join the community today.</h1>
+      <p class="auth-brand-copy">
+        Create your personal profile in under a minute, share your favorite photos,
+        and connect with developers, designers, and storytellers everywhere.
+      </p>
+
+      <div class="auth-features">
+        <div class="auth-feature">
+          <span class="auth-feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </span>
+          <span>Secure Django password hashing &amp; session auth</span>
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </span>
+          <span>Personalized profiles, bios &amp; follower networks</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-brand-footer">
+      &copy; 2026 Connectly &middot; CodeAlpha Full Stack Internship Project
+    </div>
+  </section>
+
+  <section class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-card-logo">
+        <img src="{% static 'images/logo.svg' %}" alt="Connectly logo" class="brand-logo">
+        <span class="brand-text">Connectly</span>
+      </div>
+
+      <h2 class="auth-title">Create your account</h2>
+      <p class="auth-subtitle">Start sharing and connecting in seconds.</p>
+
+      {% if form.non_field_errors %}
+        <div class="form-errors-box" role="alert">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'social:register' %}" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label for="{{ form.full_name.id_for_label }}" class="form-label">Full Name</label>
+          {{ form.full_name }}
+          {% if form.full_name.errors %}
+            <div class="form-error">{{ form.full_name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+          {{ form.username }}
+          <small class="form-help">{{ form.username.help_text }}</small>
+          {% if form.username.errors %}
+            <div class="form-error">{{ form.username.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <div class="form-error">{{ form.email.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}
+            {% for error in form.password1.errors %}
+              <div class="form-error">{{ error }}</div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}
+            <div class="form-error">{{ form.password2.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 8px;">
+          Create Account
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        Already have an account? <a href="{% url 'social:login' %}">Log in</a>
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}

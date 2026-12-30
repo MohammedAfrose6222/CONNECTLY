@@ -1,0 +1,36 @@
+<div class="user-row" style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+  <div class="user-row-main">
+    <a href="{% url 'social:profile' listed_user.username %}">
+      <img src="{{ listed_user.profile.avatar_url }}" alt="{{ listed_user.profile.display_name }}" class="avatar avatar-md">
+    </a>
+    <div class="user-row-info">
+      <a href="{% url 'social:profile' listed_user.username %}" class="user-row-name">
+        {{ listed_user.profile.display_name }}
+      </a>
+      <div class="user-row-sub">
+        @{{ listed_user.username }}
+        {% if listed_user.profile.location %}&middot; {{ listed_user.profile.location }}{% endif %}
+      </div>
+      {% if listed_user.profile.bio %}
+        <div class="user-row-sub" style="margin-top: 2px; color: var(--text-secondary);">
+          {{ listed_user.profile.bio|truncatechars:80 }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if listed_user != user %}
+    <form method="post" action="{% url 'social:toggle_follow' listed_user.username %}" class="js-follow-form" data-username="{{ listed_user.username }}">
+      {% csrf_token %}
+      <button
+        type="submit"
+        class="btn btn-follow btn-sm btn-pill {% if listed_user.pk in following_ids %}is-following{% endif %}"
+        aria-pressed="{% if listed_user.pk in following_ids %}true{% else %}false{% endif %}"
+      >
+        {% if listed_user.pk in following_ids %}Following{% else %}Follow{% endif %}
+      </button>
+    </form>
+  {% else %}
+    <a href="{% url 'social:profile' user.username %}" class="btn btn-secondary btn-sm btn-pill">You</a>
+  {% endif %}
+</div>
